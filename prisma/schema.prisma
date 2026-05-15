@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Campaign {
+  id                 String   @id @db.Uuid
+  name               String
+  objective          String
+  target             String
+  autonomyLevel      Int      @map("autonomy_level")
+  status             String
+  createdBy          String   @map("created_by") @db.Uuid
+  createdAt          DateTime @map("created_at")
+  updatedAt          DateTime @map("updated_at")
+  variants           Json
+  protocol           Json
+  biosafetyFindings  Json     @map("biosafety_findings")
+
+  @@map("campaigns")
+}
+
+model CampaignResult {
+  id                 String   @id @db.Uuid
+  campaignId         String   @map("campaign_id") @db.Uuid
+  variantId          String   @map("variant_id") @db.Uuid
+  activityScore      Float    @map("activity_score")
+  temperatureCelsius Float    @map("temperature_celsius")
+  ph                 Float
+  completedAt        DateTime @map("completed_at")
+
+  @@index([campaignId])
+  @@map("campaign_results")
+}
+
+model AuditEvent {
+  id           String   @id @db.Uuid
+  actorId      String   @map("actor_id") @db.Uuid
+  action       String
+  resourceType String   @map("resource_type")
+  resourceId   String   @map("resource_id")
+  occurredAt   DateTime @map("occurred_at")
+  metadata     Json
+
+  @@index([resourceType, resourceId])
+  @@map("audit_events")
+}
